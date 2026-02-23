@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reaktionsspel – Stor Spelplan</title>
+
+<style>
+/* =================================================
+   JUSTERBARA FÄRGER – ändra här
+   ================================================= */
+:root {
+    --bg-color: #111;
+    --circle-gray: #444;
+    --circle-green: #4caf50;
+    --text-color: #ffffff;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg-color);
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--text-color);
+    overflow: hidden; /* Hindrar scroll */
+}
+
+.container {
+    height: 100vh; /* Hela skärmen */
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+/* =================================================
+   POÄNG & INFO
+   ================================================= */
+.header {
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.score {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+.message {
+    font-size: 1.2rem;
+}
+
+/* =================================================
+   SPELPLAN – anpassas exakt till skärmen
+   ================================================= */
+.grid-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.grid {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    gap: 4px;
+}
+
+/* =================================================
+   CIRKLAR
+   ================================================= */
+.circle {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: none;
+    background-color: var(--circle-gray);
+}
+
+.circle.green {
+    background-color: var(--circle-green);
+}
+
+.circle:disabled {
+    opacity: 0.6;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div class="score" id="scoreText">Poäng: 0</div>
+        <div class="message" id="messageText">Tryck på den gröna cirkeln</div>
+    </div>
+
+    <div class="grid-wrapper">
+        <div class="grid" id="gameGrid"></div>
+    </div>
+
+</div>
+
+<script>
+/* =================================================
+   JUSTERBARA INSTÄLLNINGAR
+   ================================================= */
+
+// SPELTID (sekunder)
+const GAME_TIME = 20;
+
+// GRID-STORLEK (ändra här)
+const COLUMNS = 10;
+const ROWS = 6;
+
+/* ================================================= */
+
+let score = 0;
+let timeLeft = GAME_TIME;
+let timer = null;
+let activeIndex = -1;
+let gameRunning = false;
+
+const grid = document.getElementById("gameGrid");
+const scoreText = document.getElementById("scoreText");
+const messageText = document.getElementById("messageText");
+
+// Anpassa grid
+grid.style.gridTemplateColumns = `repeat(${COLUMNS}, 1fr)`;
+grid.style.gridTemplateRows = `repeat(${ROWS}, 1fr)`;
+
+// Skapa cirklar
+const totalCircles = COLUMNS * ROWS;
+
+for (let i = 0; i < totalCircles; i++) {
+    const button = document.createElement("button");
+    button.classList.add("circle");
+    button.dataset.index = i;
+    grid.appendChild(button);
+}
+
+const circles = document.querySelectorAll(".circle");
+
+/* =================================================
+   SLUMPA GRÖN CIRKEL
+   ================================================= */
+function setRandomGreen() {
+    circles.forEach(c => c.classList.remove("green"));
+    activeIndex = Math.floor(Math.random() * circles.length);
+    circles[activeIndex].classList.add("green");
+}
+
+/* =================================================
+   STARTA SPEL
+   ================================================= */
+function startGame() {
+    clearInterval(timer);
+
+    score = 0;
+    timeLeft = GAME_TIME;
+    gameRunning = true;
+
+    scoreText.textContent = "Poäng: 0";
+    messageText.textContent = "Tid: " + timeLeft + " s";
+
+    circles.forEach(c => c.disabled = false);
+
+    setRandomGreen();
+
+    timer = setInterval(() => {
+        timeLeft--;
+        messageText.textContent = "Tid: " + timeLeft + " s";
+
+        if (timeLeft <= 0) {
+            endGame();
+        }
+    }, 1000);
+}
+
+/* =================================================
+   AVSLUTA SPEL
+   ================================================= */
+function endGame() {
+    clearInterval(timer);
+    gameRunning = false;
+
+    circles.forEach(c => {
+        c.disabled = true;
+        c.classList.remove("green");
+    });
+
+    messageText.textContent = "Tiden är slut!";
+}
+
+/* =================================================
+   TRYCK-HANTERING
+   ================================================= */
+circles.forEach((circle, index) => {
+    circle.addEventListener("click", () => {
+        if (!gameRunning) return;
+
+        if (index === activeIndex) {
+            score++;
+            scoreText.textContent = "Poäng: " + score;
+            setRandomGreen();
+        }
+    });
+});
+
+/* =================================================
+   STARTA DIREKT VID LADDNING
+   ================================================= */
+startGame();
+</script>
+
+</body>
+</html>
